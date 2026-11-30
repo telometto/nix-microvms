@@ -6,12 +6,19 @@
       url = "github:microvm-nix/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     inputs@{ self, nixpkgs, ... }:
     let
       systems = [ "x86_64-linux" ];
       forSystems = nixpkgs.lib.genAttrs systems;
+      treefmtEval = forSystems (
+        system: inputs.treefmt-nix.lib.evalModule nixpkgs.legacyPackages.${system} ./treefmt.nix
+      );
       profiles = import ./modules/profiles { inherit inputs; };
       base = ./modules/base.nix;
       publicLibrary = import ./lib { inherit inputs; };
@@ -40,8 +47,9 @@
           profile
         ];
       }) profiles;
-      formatter = forSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+      formatter = forSystems (system: treefmtEval.${system}.config.build.wrapper);
       checks = forSystems (system: {
+        formatting = treefmtEval.${system}.config.build.check self;
         base-contracts = contractCheck system "base-contracts" (
           import ./tests/base.nix { inherit inputs system; }
         );
