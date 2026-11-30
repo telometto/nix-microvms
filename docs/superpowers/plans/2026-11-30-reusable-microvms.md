@@ -30,15 +30,17 @@
 
 **Files:** flake.nix, flake.lock, modules/base.nix, lib/default.nix, lib/mkMicrovmConfig.nix, lib/ipv4.nix, tests/base.nix, tests/eval.nix, CI and public README/examples.
 **Produces:** interface from docs/design.md and public evaluation entry point.
+
 - [x] Write and run failing module contracts for overrides, named volumes, collisions, networking and optional administration.
 - [x] Implement common base and constructors with no private arguments.
 - [x] Run the contracts to green and add public flake checks.
 
 ### Task 2: Reusable service profiles
 
-**Files:** modules/profiles/**, tests/profiles.nix, docs/profiles.md.
+**Files:** modules/profiles/\*\*, tests/profiles.nix, docs/profiles.md.
 **Consumes:** base module translating microvmServices.volumes.<name> into upstream volumes.
 **Produces:** `{ inputs }: { <profile> = <NixOS module>; }` from modules/profiles/default.nix.
+
 - [x] Establish failing real evaluation contracts for disabled and enabled profiles and overridden service data paths.
 - [x] Add independently configurable profiles corresponding to existing VM workloads, using native upstream options and generic credential paths.
 - [x] Verify each profile's evaluation and document required inputs and supported functionality honestly.
@@ -47,6 +49,7 @@
 
 **Files:** nix-config flake.nix, vms/flake-microvms.nix, vms/mkMicrovmConfig.nix, related focused tests and documentation.
 **Consumes:** new flake constructor and network helper; local development input until a real remote revision exists.
+
 - [x] Establish focused public compatibility contracts against the existing guest-construction behavior.
 - [x] Consume the new library, preserve existing deployment data, and document local source pinning.
 - [x] Run applicable compatibility/static checks without reading private inputs.
