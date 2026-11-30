@@ -1,0 +1,18 @@
+name: Public checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Evaluate and build public contracts
+        run: nix flake check --print-build-logs
+      - name: Evaluate the example runner
+        run: nix eval --raw .#nixosConfigurations.example-actual.config.microvm.declaredRunner.drvPath
+      - name: Check Nix formatting
+        run: nix fmt -- --ci

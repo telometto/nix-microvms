@@ -1,0 +1,15 @@
+# Reusable MicroVM modules
+
+The user approved starting implementation after discussing a reusable public module library. Their nix-config deployment is a consumer, not a dependency. Preserve the existing deployment while extracting reusable behavior.
+
+The library exports a base NixOS module, individually importable service profiles, an aggregate module, and small constructor helpers. Configuration uses typed `microvmServices` options plus native NixOS service and `microvm` options. Profiles default disabled. A caller selects its own packages, identities, network, paths, administrative access, credentials, and deployment policy. Each profile may derive named persistent volumes from service state directories. The common base supports configurable volumes, shares, optional network configuration and optional SSH administration, with no private inputs.
+
+The initial interface exports `nixosModules.base`, `nixosModules.default`, and `nixosModules.<profile>`. `modules/profiles/default.nix` is a function `{ inputs }: { <profile> = <NixOS module>; }`. Profile options live at `microvmServices.<profile>` and include `enable`; native service settings remain available. Shared options live under `microvmServices` in `modules/base.nix`. Profiles add persistence through `microvmServices.volumes.<name>` with `enable`, `image`, `mountPoint`, `size`, and optional direct. The base translates these into upstream MicroVM volumes and validates collisions.
+
+The repository is licensed Apache-2.0, as selected by the user.
+
+The library retains public nixpkgs and microvm.nix dependencies. The tested package baseline is locked nixos-unstable, avoiding the initial stable pin's marked-insecure Immich package without weakening nixpkgs security policy. Browser profiles use native NixOS OCI containers, so no Quadlet flake dependency is needed. Guest module exports contain only library modules; the constructor or host evaluator supplies the chosen upstream MicroVM module exactly once. It has no nix-secrets input. Exported helpers include `lib.mkMicrovmConfig` (legacy-compatible arguments, with configurable network defaults), `lib.mkMicrovm` (public guest construction), and `lib.ipv4`.
+
+nix-config retains registry allocations, all personal deployment modules, SOPS declarations, public-ingress policy, backup schedules, monitoring, shared-media host paths, and migration procedures. Existing guest names, state filenames and identities must remain unchanged. Its guest constructor consumes the new library; compatibility wrappers may remain to preserve existing checks and entry points. The consumer integration is explicitly opt-in while the initial public implementation is reviewed. Making it mandatory requires selecting and pinning a reviewed revision and validating the private deployment.
+
+Checks exercise real NixOS module evaluation, custom overrides, network and storage validation, independent instances, disabled features, and private-free guest construction. Public sample configurations contain no real credentials. Build representative runtime tests where available; do not claim deployment validation from evaluation alone.
