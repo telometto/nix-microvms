@@ -3,7 +3,7 @@
 }:
 let
   flake = builtins.getFlake (toString source);
-  inputs = flake.inputs;
+  inherit (flake) inputs;
 in
 {
   base = import ./base.nix { inherit inputs; };
