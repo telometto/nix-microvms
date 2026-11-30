@@ -50,6 +50,14 @@ git diff --cached --check
 
 The public checks now cover 21 base contracts, 26 profile contracts, and one independent-input contract. This follow-up evaluated the full public flake and reused cached contract derivations; it did not rebuild a complete guest runner, boot a guest, test writes against a live export, evaluate private consumers, or activate a host.
 
+## Formatter integration
+
+The formatter now uses treefmt-nix with nixfmt, shfmt, yamlfmt, mdformat, jsonfmt, and Ruff, following the same policy as nix-config. The new public input follows the existing nixpkgs input; existing nixpkgs and MicroVM revisions are unchanged. Formatting is also a flake check.
+
+Temporary fixtures verified all six languages, the `.bash` extension, Ruff's unused-import fix, lockfile and workflow exclusions, CI failure when formatting changes files, and a second CI pass with no changes. The formatter and documentation also passed a targeted `nix fmt -- --ci` and `git diff --check`.
+
+The full public flake check passed on a temporary copy containing committed modules plus the formatter changes and Markdown normalization. That copy excluded the three pre-existing uncommitted edits in `examples/actual.nix`, `templates/actual/guest.nix`, and `tests/eval.nix`. Full-worktree formatting and flake validation remain blocked by the pre-existing syntax error in `examples/actual.nix` (line 23). No guest was rebuilt, booted, or activated for this formatter change.
+
 ## Remaining deployment work
 
 The library and consumer preparation are reviewed separately. The existing deployment retains its original default implementation and an explicit library opt-in until a reviewed public revision is pinned and validated in the consumer's private CI. Personal guest configuration remains in the consumer; it supplies deployment choices rather than becoming a dependency of the public library.
