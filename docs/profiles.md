@@ -164,8 +164,7 @@ are passed to Compose at runtime, and `projectName` defaults to `trigger`.
 ```
 
 The profile enables Docker and `trigger-compose.service`. Startup runs
-`docker compose up --detach --remove-orphans`; shutdown runs `docker compose
-down` without deleting volumes. The `trigger-docker` image (50 GiB by default)
+`docker compose up --detach --remove-orphans`; shutdown runs `docker compose down` without deleting volumes. The `trigger-docker` image (50 GiB by default)
 follows native `virtualisation.docker.daemon.settings.data-root`, so named Docker
 volumes and downloaded images persist. Bind mounts outside Docker's data root
 need separate caller persistence. Provision Compose/environment files and order
