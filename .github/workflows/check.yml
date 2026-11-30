@@ -14,5 +14,5 @@ jobs:
         run: nix flake check --print-build-logs
       - name: Evaluate the example runner
         run: nix eval --raw .#nixosConfigurations.example-actual.config.microvm.declaredRunner.drvPath
-      - name: Check Nix formatting
+      - name: Check formatting
         run: nix fmt -- --ci

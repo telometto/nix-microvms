@@ -105,6 +105,8 @@ SSH administration is disabled by default. To enable it, configure `microvmServi
 
 ## Validation and development
 
+`nix fmt` runs [treefmt-nix](https://github.com/numtide/treefmt-nix), configured in `treefmt.nix`, with nixfmt for Nix, shfmt for shell scripts (two-space indentation, `-ci`, `-sr`), yamlfmt for YAML, mdformat for Markdown, jsonfmt for JSON, and Ruff for Python formatting and linting. Lockfiles and GitHub Actions workflows are excluded. Run `nix fmt -- --ci` for a fresh formatting pass that fails if any files change; `nix flake check` checks the same formatting policy on a separate copy of the source.
+
 The lockfile contains only public inputs. The checked package baseline is the locked nixos-unstable revision on x86_64-linux; other architectures/package baselines are configurable but are not covered by the current checks. The initial stable pin was replaced because it rejected its outdated Immich package as insecure; the library does not weaken nixpkgs security or licensing policy.
 
 ```sh
