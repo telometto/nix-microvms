@@ -4,6 +4,7 @@
 }:
 let
   lib = inputs.nixpkgs.lib;
+  publicLibrary = import ../lib { inherit inputs; };
   eval =
     modules:
     inputs.nixpkgs.lib.nixosSystem {
@@ -147,6 +148,29 @@ let
     }
   ];
   noShare = eval [ { microvmServices.shareStore.enable = false; } ];
+  helper = publicLibrary.mkMicrovm {
+    inherit system;
+    modules = [
+      (publicLibrary.mkMicrovmConfig {
+        name = "helper-guest";
+        cid = 42;
+        mac = "02:00:00:00:00:42";
+        ip = "192.0.2.42";
+        mem = 1024;
+        tapId = "helper-tap";
+        extraShares = [
+          {
+            source = "/does-not-exist-on-evaluator/data";
+            mountPoint = "/data";
+            tag = "data";
+            proto = "virtiofs";
+            readOnly = false;
+          }
+        ];
+      })
+      { system.stateVersion = "26.05"; }
+    ];
+  };
 in
 {
   publicConstruction = valid baseline;
@@ -188,4 +212,18 @@ in
     &&
       (builtins.head admin.config.services.openssh.hostKeys).path == "/persist/ssh/ssh_host_ed25519_key";
   storeShareOptional = noShare.config.microvm.shares == [ ];
+  helperConstruction = valid helper;
+  helperStoreShareReadOnly = builtins.any (
+    share:
+    share.source == "/nix/store"
+    && share.mountPoint == "/nix/.ro-store"
+    && share.tag == "ro-store"
+    && share.readOnly
+  ) helper.config.microvm.shares;
+  helperExtraShareWritable = builtins.any (
+    share:
+    share.source == "/does-not-exist-on-evaluator/data"
+    && share.mountPoint == "/data"
+    && !share.readOnly
+  ) helper.config.microvm.shares;
 }
